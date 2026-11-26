@@ -1,3 +1,11 @@
+> [!WARNING]
+> **Data Integrity Notice — Do Not Cite Directly**
+> This preliminary summary contains verified errors and must be regenerated from `data/DML.txt` and a corrected GFF3 using `scripts/summarize_dmls.R`:
+> 1. `Chromosome_9` (83 DMLs, 7.4% of all DMLs) is omitted due to a GFF3 chromosome-name typo.
+> 2. The chromosome table below lists 224 DML–gene associations rather than 159 unique genes, while dividing by 159 (percentages sum to 140.9%).
+> 3. Entries for `Chromosome_3` through `Chromosome_8` are truncated/corrupted (repeated `+45.8%` values and `MCH019424.1` duplicated across Chromosomes 4–8).
+> 4. Referenced output files (`genes_with_dmls.tsv`, `genes_with_dmls_simple_list.tsv`) are not present in this repository.
+
 # Genes with DMLs - Summary Report
 
 ## Overview
