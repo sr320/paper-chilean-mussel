@@ -9,6 +9,28 @@ format:
     toc: true
     comments:
       hypothesis: true
+    other-links:
+      - text: "Bismark .cov.gz files"
+        icon: file-earmark-zip
+        href: https://gannet.fish.washington.edu/v1_web/owlshell/bu-github/project-chilean-mussel/output/11-nextflow/bismark/methylation_calls/methylation_coverage/
+      - text: "Merged CpG reports (.cov)"
+        icon: file-earmark-text
+        href: https://gannet.fish.washington.edu/v1_web/owlshell/bu-github/project-chilean-mussel/output/11-nextflow/coverage/
+      - text: "Bismark bedGraph (.gz)"
+        icon: bar-chart-line
+        href: https://gannet.fish.washington.edu/v1_web/owlshell/bu-github/project-chilean-mussel/output/11-nextflow/bismark/methylation_calls/bedGraph/
+      - text: "Bismark CpG reports (.txt)"
+        icon: table
+        href: https://gannet.fish.washington.edu/v1_web/owlshell/bu-github/project-chilean-mussel/output/08-bismark/
+      - text: "MultiQC Bismark Report"
+        icon: clipboard-data
+        href: https://gannet.fish.washington.edu/v1_web/owlshell/bu-github/project-chilean-mussel/output/12-nextflow/multiqc/bismark/multiqc_report.html
+      - text: "Reference Genome & GFF3"
+        icon: database
+        href: https://gannet.fish.washington.edu/v1_web/owlshell/bu-github/project-chilean-mussel/data/
+      - text: "Upstream Analysis Archive"
+        icon: folder2-open
+        href: https://gannet.fish.washington.edu/v1_web/owlshell/bu-github/project-chilean-mussel/
   docx: default
   jats: default
   agu-pdf: default
