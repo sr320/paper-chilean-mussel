@@ -6,7 +6,15 @@ Quarto manuscript repository investigating genome-wide DNA methylation differenc
 
 - `index.qmd` — Main Quarto manuscript source (renders to HTML, DOCX, JATS, and AGU PDF).
 - `data/DML.txt` — Differentially methylated loci (1,118 CpG loci; `|meth.diff| >= 25%`, `q <= 0.05`) from `methylKit`.
-- `scripts/summarize_dmls.R` — Reproducible validation, chromosome-level summary, and optional GFF3 feature-overlap script (including `Chromosome_9` seqid normalization and deduplicated feature counting).
+- `data/wgbs_qc_summary.tsv` — Per-sample WGBS alignment, deduplication, effective coverage, and methylation QC table (from Bismark/MultiQC).
+- `data/chromosome_summary.tsv` — Per-chromosome DML counts, lengths, DMLs/Mb, and mutually exclusive compartment counts across all 14 chromosomes.
+- `data/feature_compartments.tsv` — Genomic compartment enrichment (Exon, Intron, Promoter 2 kb, ncRNA, Intergenic).
+- `data/genes_with_dmls.tsv` — Verified table of all 182 unique DML-bearing genes across all 14 chromosomes (with `Chromosome_9` included) and functional annotations.
+- `data/enrichment_go.tsv`, `data/enrichment_kegg.tsv`, `data/enrichment_pfam.tsv` — Background-controlled Fisher’s exact enrichment results (BH-FDR).
+- `data/pca_scores.tsv`, `data/sample_correlation_matrix.tsv`, `data/tested_cpg_summary.tsv` — Global CpG methylation PCA scores, sample Pearson correlation matrix, and coverage filtering summary (529,663 unified CpGs).
+- `scripts/reanalyze_dmls.py` — Full reproducible annotation, compartment enrichment, and GO/KEGG/Pfam enrichment pipeline.
+- `scripts/compute_pca_qc.py` — Reproducible CpG filtering, correlation, and PCA QC script from Bismark `.cov.gz` files.
+- `scripts/summarize_dmls.R` — Standalone R validation script for `data/DML.txt`.
 - `images/` — Figures embedded in the manuscript.
 - `notebooks/` — Supplementary exploratory notebooks and notes.
 - `references.bib` — Bibliography in BibTeX format.

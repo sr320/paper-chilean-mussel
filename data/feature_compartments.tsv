@@ -1,0 +1,6 @@
+compartment	dml_count	dml_pct	genome_mb	genome_pct	fold_enrichment	binomial_p
+Exon	48	4.29	47.55	2.45	1.75	0.0003002277611222334
+Intron	209	18.69	177.98	9.18	2.04	9.543216740834019e-23
+Promoter (2kb)	39	3.49	67.49	3.48	1.0	0.935016393527468
+ncRNA	0	0.0	0.37	0.02	0.0	1.0
+Intergenic	822	73.52	1645.93	84.87	0.87	1.673231678947927e-22

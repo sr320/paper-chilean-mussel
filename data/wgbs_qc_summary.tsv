@@ -1,0 +1,7 @@
+Sample	Population	trimmed_pairs_M	aligned_pairs_M	percent_aligned	dup_reads_percent	dedup_pairs_M	eff_coverage_x	percent_cpg_meth	percent_chg_meth	percent_chh_meth	est_bs_conv_pct
+LCo_BSr1	Cochamó	99.88	61.44	61.51	5.35	58.15	8.76	14.7	0.5	0.5	99.5
+LCo_BSr2	Cochamó	99.86	61.12	61.21	4.71	58.24	8.77	15.2	0.5	0.5	99.5
+LCo_BSr3	Cochamó	99.86	61.11	61.2	4.79	58.19	8.76	14.6	0.5	0.5	99.5
+LYa_BSr1	Yaldad	99.89	60.5	60.57	5.76	57.01	8.58	15.2	0.5	0.5	99.5
+LYa_BSr2	Yaldad	99.85	60.92	61.01	4.29	58.31	8.78	15.2	0.5	0.5	99.5
+LYa_BSr3	Yaldad	99.86	61.05	61.14	3.7	58.8	8.85	14.5	0.5	0.5	99.5

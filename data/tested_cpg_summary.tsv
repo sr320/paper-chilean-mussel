@@ -1,0 +1,7 @@
+Sample	Population	cpgs_cov_ge2	hi_perc98_cutoff	cpgs_filtered	unified_cpgs	mean_meth_unified_pct
+LCo_BSr1	Cochamó	37223757	21.0	5501842	529663	18.56
+LCo_BSr2	Cochamó	36418968	22.0	5621500	529663	18.61
+LCo_BSr3	Cochamó	38302927	20.0	5292986	529663	18.74
+LYa_BSr1	Yaldad	37738629	21.0	5253249	529663	18.81
+LYa_BSr2	Yaldad	36854378	21.0	5778454	529663	18.9
+LYa_BSr3	Yaldad	38732656	20.0	5523107	529663	18.66
