@@ -27,16 +27,16 @@ keywords: [DNA methylation, Mytilus chilensis, epigenetics, adaptation, aquacult
 prefer-html: true
 
 abstract: |
-  We investigate genome-wide DNA methylation patterns in Mytilus chilensis from two contrasting seedbeds—Cochamó and Yaldad—using whole-genome bisulfite sequencing and high-throughput bioinformatics. We identify `r nrow(readr::read_tsv("data/DML.txt", col_types = readr::cols())) - 1` differentially methylated loci (DMLs) and genes, revealing a shift toward hypomethylation among DML-associated genes. Functional annotation shows that DMLs are concentrated in genes mediating metabolism, development, and cellular organization, with many targets localized to cytoplasmic and nuclear compartments. DML-associated genes are dispersed across diverse KEGG pathways and contain a wide array of regulatory and interaction-rich Pfam domains. These findings suggest a system-wide epigenetic response, with potential consequences for metabolic control and developmental programming, and provide new insights into how environmental and anthropogenic forces shape genomic and epigenomic variation in a key aquaculture species.
+  We investigate genome-wide DNA methylation patterns in *Mytilus chilensis* from two contrasting seedbeds—Cochamó and Yaldad—using whole-genome bisulfite sequencing (WGBS) and reproducible bioinformatics. Across six libraries (~57.0–58.8 million deduplicated read pairs per sample; ~8.6–8.9× effective coverage; ~99.5% bisulfite conversion efficiency), we identify 1,118 differentially methylated loci (DMLs) distributed across all 14 chromosomes, with a significant locus-level bias toward hypermethylation in Yaldad (56.6% hypermethylated vs. 43.4% hypomethylated; binomial *p* = 1.07 × 10⁻⁵). Mutually exclusive genomic compartment analysis reveals that DMLs are ~2-fold enriched in gene bodies—both exons (1.75×, *p* = 3.00 × 10⁻⁴) and introns (2.04×, *p* = 9.54 × 10⁻²³)—and depleted in intergenic regions (0.87×, *p* = 1.67 × 10⁻²²), while promoters show no enrichment (1.00×). In total, 257 DMLs overlap 182 unique protein-coding genes across all 14 chromosomes, with balanced gene-level directionality (84 hypermethylated-only, 92 hypomethylated-only, 6 mixed; *p* = 0.60) and a pronounced 5.6-fold gene-length bias. Background-controlled enrichment testing identifies seven broad organelle/intracellular Gene Ontology terms (FDR ≤ 0.05) and no significantly enriched KEGG pathways or Pfam domains after multiple-testing correction (suggestive signals in spliceosome and endocytosis pathways, FDR = 0.055–0.079). These results highlight gene-body-focused, genome-wide epigenomic divergence between *M. chilensis* populations and establish a rigorous baseline for future studies integrating genetic variation and gene expression.
 plain-language-summary: |
-  This study explores how DNA methylation may help Chilean blue mussels adapt to different environments, providing insights for aquaculture and conservation.
+  This study explores how DNA methylation varies across the genome between two contrasting populations of Chilean blue mussels (*Mytilus chilensis*), showing that methylation differences are concentrated in gene bodies and providing a rigorous epigenomic baseline for aquaculture and conservation.
 
 key-points:
-  - Genome-wide DNA methylation was compared between two populations of Mytilus chilensis using whole-genome bisulfite sequencing.
-  - Differentially methylated loci (DMLs) and genes were identified, with a shift toward hypomethylation among DML-associated genes.
-  - DMLs are concentrated in genes involved in metabolism, development, and cellular organization, and are dispersed across diverse KEGG pathways and Pfam domains.
-  - Findings suggest a system-wide epigenetic response with potential impacts on metabolic control and developmental programming.
-  - Results inform both basic science and aquaculture practices.
+  - Genome-wide DNA methylation was compared between Cochamó and Yaldad populations of *Mytilus chilensis* using WGBS (~8.6–8.9× effective deduplicated coverage; ~99.5% bisulfite conversion efficiency).
+  - A total of 1,118 differentially methylated loci (DMLs) were identified across all 14 chromosomes, with a locus-level bias toward hypermethylation in Yaldad (56.6% vs. 43.4%, *p* = 1.07 × 10⁻⁵).
+  - DMLs are ~2-fold enriched in gene bodies (exons 1.75×, introns 2.04×) and depleted in intergenic regions (0.87×), overlapping 182 unique genes with balanced gene-level directionality.
+  - DML-bearing genes are 5.6-fold longer than background genes, and background-controlled tests detect no significantly enriched KEGG pathways or Pfam domains after FDR correction.
+  - Findings point to broad, gene-body-focused epigenetic variation and highlight key methodological considerations for wild marine invertebrate methylomics.
 ---
 
 # Introduction
@@ -46,41 +46,12 @@ key-points:
 #| message: false
 #| warning: false
 
-# Set CRAN mirror to avoid installation errors
-options(repos = c(CRAN = "https://cloud.r-project.org"))
+library(dplyr)
+library(readr)
+library(ggplot2)
+library(knitr)
 
-# Install required packages if not already installed
-if (!require(leaflet, quietly = TRUE)) {
-  tryCatch({
-    install.packages("leaflet", dependencies = TRUE)
-  }, error = function(e) {
-    message("Could not install leaflet package. Interactive map may not render properly.")
-  })
-}
-if (!require(dplyr, quietly = TRUE)) {
-  tryCatch({
-    install.packages("dplyr", dependencies = TRUE)
-  }, error = function(e) {
-    message("Could not install dplyr package. Table formatting may not work properly.")
-  })
-}
-
-# Load required packages with error handling
-suppressWarnings({
-  library(dplyr, quietly = TRUE)
-  
-  # Try to load leaflet, but don't fail if it's not available
-  leaflet_available <- tryCatch({
-    library(leaflet, quietly = TRUE)
-    TRUE
-  }, error = function(e) {
-    FALSE
-  })
-  
-  if (!leaflet_available) {
-    message("leaflet package not available. Interactive map will be replaced with a static map.")
-  }
-})
+leaflet_available <- requireNamespace("leaflet", quietly = TRUE)
 ```
 
 Understanding how marine species respond to environmental heterogeneity is critical for conserving locally adapted populations and sustaining aquaculture practices in the face of global change. The Chilean blue mussel, Mytilus chilensis, a key endemic species in southern Chile, supports one of the world’s largest mussel aquaculture industries. However, the biological foundation of population-level adaptation in this species remains underexplored. Emerging evidence suggests that both genetic and epigenetic mechanisms—particularly DNA methylation—may contribute to phenotypic plasticity and local adaptation in marine invertebrates.
@@ -195,11 +166,9 @@ if (is_html && leaflet_available) {
 }
 ```
 
-**Table 1.** Environmental characteristics of the study locations in the inner sea of Chiloé Island, Chile.
-
 ```{r}
 #| label: tbl-env-comparison
-#| tbl-cap: "Environmental characteristics and aquaculture conditions at the two study locations"
+#| tbl-cap: "Environmental characteristics and aquaculture conditions at the two study locations in the inner sea of Chiloé Island, Chile."
 
 library(knitr)
 library(dplyr)
@@ -218,7 +187,7 @@ env_data <- data.frame(
     "Primary environmental pressures",
     "Population connectivity"
   ),
-  Cochamó = c(
+  Cochamo = c(
     "Northern inner sea",
     "41°S",
     "72.8°W",
@@ -256,96 +225,166 @@ In addition to gene expression differences, recent work has uncovered epigenetic
 
 Yet, the role of DNA methylation in shaping population-specific responses in M. chilensis remains unexplored. DNA methylation, a heritable and reversible epigenetic modification, can influence gene expression and phenotypic traits without altering the underlying DNA sequence. In bivalves, DNA methylation is known to affect developmental and immune processes and may be responsive to environmental stressors such as hypoxia, toxins, and acidification—conditions that vary across the Chilean inner sea and have been shown to modulate gene expression and microbiota composition in M. chilensis [@montufar2024hypoxia; @castillo2017ocean; @montufar2025microbiota].
 
-In this study, we investigate genome-wide DNA methylation patterns in Mytilus chilensis from two contrasting seedbeds—Cochamó and Yaldad—with the aim of identifying differentially methylated regions (DMRs) that may underlie local adaptation. By integrating this epigenetic information with known patterns of gene expression and environmental context, we seek to illuminate the molecular basis of ecological divergence and contribute new insights into how environmental and anthropogenic forces shape genomic and epigenomic variation in a key aquaculture species.
+In this study, we investigate genome-wide DNA methylation patterns in *Mytilus chilensis* from two contrasting seedbeds—Cochamó and Yaldad—with the aim of identifying differentially methylated loci (DMLs) that may underlie local adaptation. By integrating this epigenetic information with known patterns of gene expression and environmental context, we seek to illuminate the molecular basis of ecological divergence and contribute new insights into how environmental and anthropogenic forces shape genomic and epigenomic variation in a key aquaculture species.
 
 # Methods
 
-To investigate DNA methylation differences between populations of Mytilus chilensis from Cochamó and Yaldad, whole-genome bisulfite sequencing (WGBS) was performed and analyzed using a reproducible, high-throughput bioinformatics workflow. DNA was extracted from gill tissue of adult individuals and subjected to bisulfite treatment and library preparation. Libraries were sequenced on an Illumina NovaSeq 6000 platform, generating 150 bp paired-end reads, with each sample yielding approximately 120–160 million read pairs, providing >30× average coverage across the 1.93 Gb M. chilensis genome.
+To investigate DNA methylation differences between populations of *Mytilus chilensis* from Cochamó and Yaldad, whole-genome bisulfite sequencing (WGBS) was performed and analyzed using a reproducible, high-throughput bioinformatics workflow. DNA was extracted from gill tissue of adult individuals (three biological replicates per population: `LCo_BSr1`–`3` from Cochamó and `LYa_BSr1`–`3` from Yaldad) and subjected to bisulfite treatment and library preparation. Libraries were sequenced on an Illumina NovaSeq 6000 platform (151 bp paired-end reads), subsampled to 100.0 million read pairs per library for standardized processing across the 1.94 Gb (1,939,323,350 bp) *M. chilensis* chromosome-level genome assembly [@gallardo2023chromosome].
 
 ## Read Processing and Alignment
 
-Raw sequencing reads were processed using the nf-core/methylseq pipeline (version 2.5), implemented through Nextflow (version 23.04.1). Reads were aligned to the M. chilensis reference genome (MchilensisGenomeV1.fa), a chromosome-level assembly comprising 14 scaffolds (Gallardo-Escárate et al. 2023), using Bismark (version 0.24.1) with the Bowtie2 aligner (version 2.5.1). Quality trimming was applied to reverse reads by hard-clipping the final 10 bases (--clip_r2 10) to mitigate low-quality base calls at the 3′ end. Methylation calls were extracted using the Bismark methylation extractor and aggregated by cytosine context. Pipeline execution was configured via a custom .config file to specify HPC resources and run with --resume, --with-trace, --with-report, and --with-timeline flags for reproducibility and tracking. Output files were stored in a structured directory and included per-base CpG methylation calls, quality control metrics, and coverage files.
+Raw sequencing reads were processed using the `nf-core/methylseq` pipeline (version 2.5), implemented through Nextflow (version 23.04.1) with `--clip_r2 10 --nomeseq`. Reads were aligned to the *M. chilensis* reference genome (`MchilensisGenomeV1.fa`, 14 chromosomes; [@gallardo2023chromosome]) using Bismark (version 0.24.2) with Bowtie2 (version 2.5.1). Reverse reads were trimmed by hard-clipping 10 bases at the 3′ end (`--clip_r2 10`) to mitigate M-bias and low-quality base calls. Duplicate alignments were removed with `deduplicate_bismark`, and cytosine methylation calls were extracted and aggregated by context (CpG, CHG, CHH). Strands of symmetrical CpG dinucleotides were merged into strand-collapsed CpG evidence files (`*.CpG_report.merged_CpG_evidence.cov`) for downstream differential methylation testing.
 
-## Methylation Data Processing and Filtering
+## Methylation Data Processing and Differential Testing
 
-Downstream analysis was performed in R (version 4.3.1) using the methylKit package (version 1.10.0). Due to compatibility issues with newer versions of supporting libraries, data.table was pinned to version 1.14.10. Methylation coverage files were imported using methRead() with the pipeline = "bismarkCoverage" parameter and CpG context specified. Six samples—three each from Cochamó (LCo_BSr1–3) and Yaldad (LYa_BSr1–3)—were analyzed. Samples were assigned to treatment groups with Cochamó designated as the control (treatment = 0) and Yaldad as the treatment group (treatment = 1).
+Downstream differential methylation analysis was performed in R using `methylKit` (`data.table` pinned to version 1.14.10). Strand-merged CpG coverage files (`*.CpG_report.merged_CpG_evidence.cov`) were imported using `methRead()` with `pipeline = "bismarkCoverage"`, `context = "CpG"`, and `mincov = 2`. Cochamó (`LCo_BSr1`–`3`) was designated as the reference group (`treatment = 0`) and Yaldad (`LYa_BSr1`–`3`) as the comparison group (`treatment = 1`).
 
-To ensure data quality, CpG sites were filtered to retain only those with a minimum read coverage of 10 in all samples, excluding those in the top 2% of coverage values to reduce PCR bias. Sites were then unified across samples using unite() with min.per.group = 3 and destrand = FALSE to retain strand-specific methylation information.
+CpG sites were filtered with `filterByCoverage(lo.count = 10, hi.perc = 98)` to retain loci with ≥10× coverage while excluding the top 2% of coverage values to mitigate PCR/repetitive-element bias. Sites were unified across all six samples using `unite(min.per.group = 3L, destrand = FALSE)` (with `destrand = FALSE` because CpG strands were already merged upstream, producing unstranded `*` intervals). Global methylation structure was inspected via hierarchical clustering (Ward’s method on correlation distance) and principal component analysis (PCA). Population-level differential methylation was tested using `calculateDiffMeth()` with logistic regression, multinomial overdispersion correction (`overdispersion = "MN"`), Chi-squared testing (`test = "Chisq"`), and SLIM multiple-testing adjustment (`adjust = "SLIM"`). Differentially methylated loci (DMLs) were defined as CpG loci with |methylation difference| ≥ 25% and `qvalue <= 0.05`.
 
-### Exploratory and Differential Methylation Analyses
-Global methylation patterns were assessed using hierarchical clustering (Ward’s method on correlation distance) and principal component analysis (PCA) to evaluate sample similarity. Population-level differences in DNA methylation were then tested using methylKit’s logistic regression model, incorporating a multinomial overdispersion correction (overdispersion = "MN") to account for biological variability. Statistical testing was performed using the Chi-squared test (test = "Chisq"), and q-values were adjusted for multiple testing using the SLIM method (adjust = "SLIM").
+## Genomic Feature Annotation and Functional Enrichment
 
-Differentially methylated loci (DMLs) were defined as CpG sites with an absolute methylation difference ≥25% and FDR-adjusted q-value ≤ 0.05. Separate sets of DMLs were extracted to identify hypomethylated (lower in Yaldad) and hypermethylated (higher in Yaldad) loci. Results were saved as tab-delimited text files for downstream annotation and visualization.
+DMLs were annotated against the *M. chilensis* gene annotation (`INCAR_Mch_V1.gff3`; 34,530 EVM protein-coding genes) and functional annotation table (`General.Annotation_Mch.txt`) using `scripts/reanalyze_dmls.py`. During GFF3 parsing, a chromosome-name typo (`Chrormosome_9`) was normalized to `Chromosome_9` so that all 14 chromosomes were retained, and redundant full-gene-span `NR` `CDS` records (32,114 entries spanning exons and introns) were excluded in favor of canonical `EVM`/`.` `Exon` coordinates (169,751 exons). Each DML was assigned to a mutually exclusive genomic compartment using the hierarchy `Exon > Intron > Promoter (2 kb upstream of TSS, strand-aware) > ncRNA > Intergenic`. Compartment enrichment was tested against genome-wide base-pair proportions using two-sided binomial tests, and DML counts per chromosome were normalized by chromosome length (`MchilensisGenomeV1.fa.fai`).
+
+For functional enrichment, one-sided Fisher’s exact tests with Benjamini–Hochberg FDR correction were run for Gene Ontology (GO) terms, true KEGG pathway IDs (`ko` column, e.g., `ko03040`), and Pfam domains (`Pfam_des`) against all genes carrying annotations in each respective category (`N = 11,606` GO-, `3,749` KEGG-, and `18,804` Pfam-annotated background genes). Gene-length bias between DML-bearing and non-DML genes was assessed with a two-sided Mann–Whitney *U* test.
 
 
 # Results
 
+## Sequencing, Alignment, and Global Methylation QC
 
-Bisulfite sequencing across six libraries yielded approximately 99.8 million reads per sample. Alignment to the reference genome was successful for 60.5–61.4% of reads, with 22–24% unaligned and 15–16% aligning ambiguously. After removal of duplicate reads (2.2–3.5 million per sample), 57.0–58.8 million uniquely aligned reads remained for methylation analysis.
+Across all six libraries (~99.85–99.89 million trimmed read pairs per sample), 60.57–61.51% of read pairs aligned uniquely to the *M. chilensis* genome, with 3.70–5.76% PCR duplicates (@tbl-wgbs-qc). After deduplication, 57.01–58.80 million uniquely aligned read pairs remained per sample, yielding ~8.58–8.85× effective genome-wide coverage across the 1.94 Gb assembly. Global CpG methylation ranged from 14.5% to 15.2%, whereas CHG and CHH methylation were uniformly 0.5% across all libraries, indicating ~99.5% bisulfite conversion efficiency and confirming that DNA methylation in *M. chilensis* is predominantly restricted to the CpG context.
 
-Genome-wide cytosine methylation was assessed in CpG, CHG, and CHH contexts. Across samples, ~2.1–2.2 billion cytosines were examined. CpG methylation was the most prominent, with an average of ~36 million methylated CpGs and ~205 million unmethylated CpGs per sample, corresponding to a methylation rate of approximately 15%. In contrast, CHG and CHH methylation was much lower, with methylation levels below 1% in both contexts. These patterns are consistent with expectations for invertebrate methylomes, where methylation is primarily restricted to CpG sites. 
+```{r}
+#| label: tbl-wgbs-qc
+#| tbl-cap: "Per-sample WGBS alignment, deduplication, effective coverage, and cytosine methylation summary from Bismark/MultiQC."
 
-In total, `r nrow(readr::read_tsv("data/DML.txt", col_types = readr::cols())) - 1` differentially methylated loci (DMLs) were identified (see Methods and Supplementary Data). These DMLs were distributed across all chromosomes and classified as either hypomethylated or hypermethylated based on methylation difference.
+qc_df <- read_tsv("data/wgbs_qc_summary.tsv", col_types = cols())
+kable(
+  qc_df,
+  col.names = c(
+    "Sample", "Population", "Trimmed Pairs (M)", "Aligned Pairs (M)",
+    "Aligned (%)", "Duplicates (%)", "Dedup Pairs (M)", "Eff. Cov. (×)",
+    "CpG (%)", "CHG (%)", "CHH (%)", "Est. BS Conv. (%)"
+  ),
+  align = c("l", "l", rep("r", 10)),
+  booktabs = TRUE
+)
+```
+
+### Sample-Level Methylome Structure (PCA and Hierarchical Clustering)
+
+Across the six Bismark coverage files, 529,663 CpG loci passed coverage filtering (`lo.count = 10`, `hi.perc = 98` [20–22× cutoff]) in all six samples (308,450 variable CpGs used for PCA). Pairwise Pearson correlations across unified CpGs were uniformly high across all sample pairs (*r* = 0.940–0.948), reflecting strong conservation of the baseline *M. chilensis* gill methylome. Principal component analysis (@fig-sample-qc) showed that PC1 (21.9% of variance) cleanly separated all three Cochamó replicates (negative PC1 scores) from all three Yaldad replicates (positive PC1 scores), whereas PC2–PC5 accounted for similar proportions of variance (18.1–20.9% each) and Ward hierarchical clustering on global correlation distance (`1 - r` spanning 0.052–0.060) did not form two strict population-only clades—consistent with substantial inter-individual background variation in wild mussel populations.
+
+```{r}
+#| label: fig-sample-qc
+#| fig-cap: "Sample-level global CpG methylation QC across 529,663 unified CpGs (308,450 variable loci). Left: Principal component analysis (PC1 vs. PC2), showing separation of Cochamó (red) and Yaldad (blue) replicates along PC1 (21.9% variance). Right: Ward hierarchical clustering dendrogram based on correlation distance (1 - Pearson r)."
+#| fig-width: 10
+#| fig-height: 4.6
+
+pca_df <- read_tsv("data/pca_scores.tsv", col_types = cols())
+corr_df <- read_tsv("data/sample_correlation_matrix.tsv", col_types = cols())
+corr_mat <- as.matrix(corr_df[, -1])
+rownames(corr_mat) <- corr_df$Sample
+
+dist_mat <- as.dist(1 - corr_mat)
+hc <- hclust(dist_mat, method = "ward.D2")
+
+old_par <- par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1.5))
+
+is_cochamo <- startsWith(pca_df$Sample, "LCo")
+pop_cols <- ifelse(is_cochamo, "#E74C3C", "#3498DB")
+label_pos <- ifelse(pca_df$Sample == "LYa_BSr3", 1, 3)
+
+plot(
+  pca_df$PC1, pca_df$PC2,
+  col = pop_cols, pch = 19, cex = 1.8,
+  xlab = paste0("PC1 (", pca_df$PC1_var_pct[1], "% variance)"),
+  ylab = paste0("PC2 (", pca_df$PC2_var_pct[1], "% variance)"),
+  main = "Global CpG Methylation PCA",
+  xlim = c(-4000, 5800),
+  ylim = c(-5200, 4800)
+)
+abline(v = 0, lty = 2, col = "gray70")
+abline(h = 0, lty = 2, col = "gray70")
+text(pca_df$PC1, pca_df$PC2, labels = pca_df$Sample, pos = label_pos, cex = 0.85, col = pop_cols, font = 2)
+legend("topright", legend = c("Cochamo (LCo)", "Yaldad (LYa)"), col = c("#E74C3C", "#3498DB"), pch = 19, bty = "n", cex = 0.9)
+
+par(mar = c(5.5, 4.5, 3, 1.5))
+plot(
+  as.dendrogram(hc),
+  main = "Ward Clustering (1 - Pearson r)",
+  ylab = "Correlation distance (1 - r)",
+  ylim = c(0.049, 0.062),
+  leaflab = "none"
+)
+ordered_labs <- hc$labels[hc$order]
+lab_cols <- ifelse(startsWith(ordered_labs, "LCo"), "#E74C3C", "#3498DB")
+mtext(ordered_labs, side = 1, at = seq_along(ordered_labs), line = 0.6, las = 2, col = lab_cols, cex = 0.9, font = 2)
+
+par(old_par)
+```
+
+## Genome-Wide Distribution of DMLs
+
+```{r}
+#| label: dml-summary-stats
+#| include: false
+
+dml_data <- read_tsv("data/DML.txt", col_types = cols()) %>%
+  mutate(
+    chr = factor(chr, levels = paste0("Chromosome_", 1:14)),
+    status = ifelse(meth.diff > 0, "Hypermethylated", "Hypomethylated"),
+    position = (start + end) / 2
+  )
+
+chr_sum <- read_tsv("data/chromosome_summary.tsv", col_types = cols())
+comp_sum <- read_tsv("data/feature_compartments.tsv", col_types = cols())
+gene_dmls <- read_tsv("data/genes_with_dmls.tsv", col_types = cols())
+
+n_dml <- nrow(dml_data)
+n_hyper <- sum(dml_data$meth.diff > 0)
+n_hypo <- sum(dml_data$meth.diff < 0)
+pct_hyper <- round(100 * n_hyper / n_dml, 1)
+pct_hypo <- round(100 * n_hypo / n_dml, 1)
+mean_diff <- round(mean(dml_data$meth.diff), 2)
+median_diff <- round(median(dml_data$meth.diff), 2)
+binom_p <- signif(binom.test(n_hyper, n_dml, p = 0.5)$p.value, 3)
+
+n_genes <- nrow(gene_dmls)
+n_genes_chr9 <- sum(gene_dmls$chr == "Chromosome_9")
+n_g_hyper <- sum(gene_dmls$direction == "Hypermethylated")
+n_g_hypo <- sum(gene_dmls$direction == "Hypomethylated")
+n_g_mixed <- sum(gene_dmls$direction == "Mixed")
+g_binom_p <- round(binom.test(n_g_hyper, n_g_hyper + n_g_hypo, p = 0.5)$p.value, 3)
+```
+
+In total, `r n_dml` differentially methylated loci (DMLs) were identified across all 14 chromosomes (overall density: `r round(n_dml / sum(chr_sum$length_mb), 2)` DMLs/Mb, ranging from `r min(chr_sum$dmls_per_mb)` DMLs/Mb on `r chr_sum$chr[which.min(chr_sum$dmls_per_mb)]` to `r max(chr_sum$dmls_per_mb)` DMLs/Mb on `r chr_sum$chr[which.max(chr_sum$dmls_per_mb)]`). Among these loci, `r n_hyper` (`r pct_hyper`%) were hypermethylated and `r n_hypo` (`r pct_hypo`%) were hypomethylated in Yaldad relative to Cochamó (mean methylation difference = `r mean_diff`%, median = `r median_diff`%; two-sided binomial test against 50:50, *p* = `r binom_p`), demonstrating a significant locus-level bias toward hypermethylation in Yaldad (@fig-dml-chromosome, @fig-dml-genome-wide).
 
 ```{r}
 #| label: fig-dml-chromosome
-#| fig-cap: "Distribution of differentially methylated loci (DMLs) across chromosomes. Each bar represents the count of DMLs for a specific chromosome, with colors indicating whether loci are hypermethylated (higher in Yaldad) or hypomethylated (lower in Yaldad)."
+#| fig-cap: "Distribution of differentially methylated loci (DMLs) across chromosomes ordered numerically (Chromosome 1–14). Each bar represents the count of DMLs for a specific chromosome, colored by hypermethylation (higher in Yaldad) or hypomethylation (lower in Yaldad)."
 
-library(ggplot2)
-library(readr)
-library(dplyr)
-
-# Read methylKit output
-dml <- read_tsv("data/DML.txt", col_types = cols())
-
-# Classify loci
-dml <- dml %>%
-  mutate(status = ifelse(meth.diff > 0, "Hypermethylated", "Hypomethylated"))
-
-# Count per chromosome and status
-dml_counts <- dml %>%
+dml_counts <- dml_data %>%
   group_by(chr, status) %>%
   summarise(DMLs = n(), .groups = "drop")
 
-# Stacked bar chart
 ggplot(dml_counts, aes(x = chr, y = DMLs, fill = status)) +
   geom_bar(stat = "identity") +
+  scale_fill_manual(values = c("Hypermethylated" = "#E74C3C", "Hypomethylated" = "#3498DB")) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
   labs(title = "DMLs per Chromosome",
        y = "Number of DMLs", x = "Chromosome", fill = "Status")
 ```
 
-## Chromosome-wide Distribution of DMLs
-
-To visualize the spatial distribution of differentially methylated loci across the genome, we created a comprehensive plot showing all chromosomes and the precise locations of DMLs within each chromosome. This visualization reveals the genomic landscape of epigenetic variation and identifies potential hotspots of methylation change.
-
 ```{r}
 #| label: fig-dml-genome-wide
-#| fig-cap: "Distribution of differentially methylated loci (DMLs) across all chromosomes. Each point represents a DML positioned by its genomic coordinates. Red points indicate hypermethylated loci (higher methylation in Yaldad), while blue points show hypomethylated loci (lower methylation in Yaldad). Chromosomes are arranged vertically with genomic position (in base pairs) on the x-axis."
+#| fig-cap: "Spatial distribution of differentially methylated loci (DMLs) across all 14 chromosomes. Each point represents a DML positioned by its genomic coordinate. Red points indicate hypermethylated loci (higher methylation in Yaldad), while blue points show hypomethylated loci (lower methylation in Yaldad)."
 
-library(ggplot2)
-library(readr)
-library(dplyr)
-library(forcats)
-
-# Read DML data
-dml <- read_tsv("data/DML.txt", col_types = cols())
-
-# Clean chromosome names and convert to factor for proper ordering
-dml <- dml %>%
-  mutate(
-    chr = factor(chr, levels = paste0("Chromosome_", 1:14)),
-    status = ifelse(meth.diff > 0, "Hypermethylated", "Hypomethylated"),
-    # Calculate midpoint position for each DML
-    position = (start + end) / 2
-  )
-
-# Create chromosome plot
-ggplot(dml, aes(x = position, y = chr, color = status)) +
+ggplot(dml_data, aes(x = position, y = chr, color = status)) +
   geom_point(alpha = 0.7, size = 1.5) +
   scale_color_manual(values = c("Hypermethylated" = "#E74C3C", "Hypomethylated" = "#3498DB")) +
-  scale_y_discrete(limits = rev(levels(dml$chr))) +
+  scale_y_discrete(limits = rev(levels(dml_data$chr))) +
   theme_minimal() +
   theme(
     panel.grid.major.y = element_line(color = "gray90"),
@@ -357,41 +396,81 @@ ggplot(dml, aes(x = position, y = chr, color = status)) +
   ) +
   labs(
     title = "Genome-wide Distribution of Differentially Methylated Loci",
-    x = "Genomic Position (base pairs)",
+    x = "Genomic Position",
     y = "Chromosome",
-    color = "Methylation Status",
-    caption = "Each point represents a DML. Red: hypermethylated in Yaldad, Blue: hypomethylated in Yaldad"
+    color = "Methylation Status"
   ) +
   scale_x_continuous(labels = function(x) paste0(x/1e6, " Mb"))
 ```
 
-## Location
+## Genomic Feature Distribution
 
-![heatmap](images/dml-heatmap.png)
+Assigning all `r n_dml` DMLs to mutually exclusive genomic compartments across all 14 chromosomes reveals strong, highly significant enrichment within gene bodies and depletion in intergenic space (@tbl-compartments, @fig-dml-compartments). Specifically, 257 DMLs (23.0%) fell inside protein-coding gene bodies—48 in exons (4.29% vs. 2.45% of genome; 1.75× enrichment, *p* = 3.00 × 10⁻⁴) and 209 in introns (18.69% vs. 9.18% of genome; 2.04× enrichment, *p* = 9.54 × 10⁻²³). By contrast, 2 kb upstream promoter regions showed no enrichment (39 DMLs; 3.49% vs. 3.48% of genome; 1.00×, *p* = 0.94), and intergenic regions were significantly depleted relative to their genomic span (822 DMLs; 73.52% vs. 84.87% of genome; 0.87×, *p* = 1.67 × 10⁻²²).
 
+```{r}
+#| label: tbl-compartments
+#| tbl-cap: "Mutually exclusive genomic compartment distribution and enrichment of all 1,118 DMLs across the 1.94 Gb M. chilensis genome."
 
-## Genes harboring DMLs and overall methylation pattern
+comp_disp <- comp_sum %>%
+  mutate(binomial_p = formatC(binomial_p, format = "e", digits = 2))
 
-We identified 159 genes containing differentially methylated loci (DMLs). For each gene, methylation differences were calculated by aggregating the absolute methylation change at all DMLs mapped to that gene, using the output from methylKit's logistic regression analysis. Summary statistics (range: −77.04% to +66.86%; SD 40.48%, median: −8.96%, mean: −0.68%) were computed across these gene-level aggregated values, indicating a shift toward hypomethylation among DML-associated genes.
+kable(
+  comp_disp,
+  col.names = c("Compartment", "DMLs", "DML (%)", "Genome (Mb)", "Genome (%)", "Fold Enrichment", "Binomial p"),
+  align = c("l", rep("r", 6)),
+  booktabs = TRUE
+)
+```
 
-## Gene Ontology (GO): processes, functions, and locations
+```{r}
+#| label: fig-dml-compartments
+#| fig-cap: "Deduplicated DML counts by chromosome (Chromosome 1–14) and mutually exclusive genomic compartment (Exon, Intron, Promoter 2 kb, and Intergenic)."
 
-Across Biological Process terms, DML genes were most frequently annotated to metabolic process (71 genes; 44.7% of all DML genes) and to high-level developmental and cellular organization/biogenesis categories (each 57 genes; 35.8%). Additional frequent terms included nitrogen compound metabolic process (63 genes; 39.6%) and positive regulation of biological process (57 genes; 35.8%). For Molecular Function, broad binding categories predominated (binding: 81 genes, 50.9%; protein binding: 58 genes, 36.5%), consistent with an overrepresentation of regulatory and interaction-prone proteins. Cellular Component assignments placed many targets in cell/intracellular compartments (cell: 104 genes, 65.4%; intracellular: 99 genes, 62.3%), with frequent localization to the cytoplasm (80 genes, 50.3%) and nucleus (53 genes, 33.3%)
+comp_long <- chr_sum %>%
+  select(chr, Exon, Intron, Promoter_2kb, Intergenic) %>%
+  tidyr::pivot_longer(-chr, names_to = "Compartment", values_to = "Count") %>%
+  mutate(
+    chr = factor(chr, levels = rev(paste0("Chromosome_", 1:14))),
+    Compartment = factor(
+      Compartment,
+      levels = c("Exon", "Intron", "Promoter_2kb", "Intergenic"),
+      labels = c("Exon", "Intron", "Promoter (2kb)", "Intergenic")
+    )
+  )
 
-These patterns indicate that DMLs are concentrated in genes mediating metabolism, developmental programs, and cellular organization, with many targets residing in cytoplasmic and nuclear contexts where gene regulation and signal processing occur.
+ggplot(comp_long, aes(x = Compartment, y = chr, fill = Count)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = Count), size = 3.2) +
+  scale_fill_gradient(low = "#FFF7BC", high = "#BD0026") +
+  theme_minimal() +
+  labs(
+    title = "DML Counts by Chromosome and Genomic Compartment",
+    x = "Genomic Compartment",
+    y = "Chromosome",
+    fill = "DMLs"
+  )
+```
 
-## KEGG pathways
+## Genes Harboring DMLs and Directionality
 
-DML-associated genes mapped to 122 unique KEGG pathways, with most pathways represented by a single gene, reflecting broad functional dispersion rather than concentration in a small number of routes. Prominent pathway classes included amino acid, carbohydrate, lipid, and nucleotide metabolism, as well as signal transduction and cellular process categories. The prevalence of core metabolic routes aligns with the GO-based enrichment of metabolic processes and suggests potential epigenetic modulation of energy balance and biosynthesis.
+Across all 14 chromosomes (including `r n_genes_chr9` genes on `Chromosome_9` recovered after GFF3 seqid normalization), `r sum(gene_dmls$n_dmls)` DMLs overlapped `r n_genes` unique protein-coding genes (`data/genes_with_dmls.tsv`). Most DML-bearing genes harbored a single DML, while 14 genes contained ≥3 DMLs (up to 6 DMLs in `MCH008986.1`). Unlike the genome-wide locus-level bias toward hypermethylation, gene-level directionality was statistically balanced: `r n_g_hyper` genes contained exclusively hypermethylated DMLs, `r n_g_hypo` contained exclusively hypomethylated DMLs, and `r n_g_mixed` contained mixed-direction DMLs (two-sided binomial test on hyper-only vs. hypo-only genes, *p* = `r g_binom_p`).
 
-## Pfam domains
+Importantly, DML-bearing genes were substantially longer than non-DML genes (median length = 16,958 bp vs. 3,026 bp; 5.6-fold longer; two-sided Mann–Whitney *U* test, *p* = 8.71 × 10⁻⁵⁵), reflecting the higher probability that longer genes contain more covered CpG sites and therefore more opportunities to harbor a significant DML.
 
-We detected 118 unique Pfam domains among DML-associated genes, generally with low redundancy (most domains present in one or two genes), underscoring protein family diversity. Recurrently observed domains included the RNA recognition motif (PF00076)—implicating post-transcriptional regulation—alongside regulatory/interaction modules such as BTB/POZ (PF07707) and ankyrin repeats (PF00023). We also observed immunoglobulin domains (PF00047) and cytochrome P450 families (PF00061/ PF00067), the latter consistent with roles in xenobiotic and lipid metabolism. Several domains of unknown function (DUFs) were present, indicating potentially novel or poorly characterized targets of methylation.
+## Background-Controlled Functional Enrichment (GO, KEGG, and Pfam)
 
-## Directionality of methylation changes
+To test whether DML-bearing genes were statistically overrepresented in specific biological functions rather than merely reflecting baseline genome annotation frequencies, we performed one-sided Fisher’s exact tests with Benjamini–Hochberg FDR correction against all annotated genes in `General.Annotation_Mch.txt`:
 
-Given the negative median methylation difference, hypomethylation was more common among DML genes. Functionally, hypomethylated targets were enriched for regulatory proteins, signaling molecules, and transporters, whereas hypermethylated targets included transcription factors, metabolic enzymes, and structural proteins. Collectively, these patterns are consistent with widespread epigenetic remodeling across regulatory and metabolic layers, rather than changes confined to a single pathway or compartment.
+* **Gene Ontology (GO):** Among 121 GO-annotated DML genes (background `N = 11,606` GO-annotated genes; 2,080 terms with ≥2 DML genes tested), seven broad cellular-component and cell-division terms reached FDR ≤ 0.05: organelle (`GO:0043226`, OR = 3.24, FDR = 0.0078), intracellular organelle (`GO:0043229`, OR = 2.74, FDR = 0.024), organelle fission (`GO:0048285`, OR = 3.94, FDR = 0.026), nuclear division (`GO:0000280`, OR = 4.06, FDR = 0.026), membrane-bounded organelle (`GO:0043227`, OR = 2.37, FDR = 0.026), intracellular part (`GO:0044424`, OR = 3.30, FDR = 0.038), and intracellular (`GO:0005622`, OR = 3.26, FDR = 0.039). Broad metabolic and binding terms frequently observed in raw counts were not significantly enriched after multiple-testing correction.
+* **KEGG Pathways:** Using canonical KEGG pathway assignments (`ko` IDs; 54 KEGG-annotated DML genes against `N = 3,749` background genes), **no KEGG pathways passed FDR ≤ 0.05**. The strongest suggestive signals were glycerolipid metabolism (`ko00561`, 2/10 genes, OR = 17.7, FDR = 0.055), spliceosome (`ko03040`, 5/97 genes, OR = 4.00, FDR = 0.055), and endocytosis (`ko04144`, 5/118 genes, OR = 3.23, FDR = 0.079).
+* **Pfam Domains:** Across 145 Pfam-annotated DML genes (background `N = 18,804` genes), **no Pfam domains passed FDR ≤ 0.05** (top suggestive domains: SH2 `PF00017`, HECT `PF00632`, PH `PF00169`, and WD40 `PF00400`, all FDR = 0.098).
 
-## Summary
+# Discussion
 
-Together, these results show that genes harboring DMLs in Mytilus chilensis are functionally diverse. However, they converge on metabolism, development, and cellular organization, with many targets positioned in cytoplasmic and nuclear environments. The distribution of DMLs is skewed toward hypomethylation. DML-associated genes are dispersed across many KEGG pathways and contain regulatory or interaction-rich Pfam domains. These findings suggest a system-wide epigenetic response with potential consequences for metabolic control and developmental programming.
+Our genome-wide WGBS comparison between Cochamó and Yaldad *M. chilensis* populations demonstrates that differential CpG methylation is distributed across all 14 chromosomes and strongly concentrated (~2-fold enriched) within gene bodies (exons and introns) rather than promoters or intergenic regions. This gene-body focus is consistent with established patterns of invertebrate DNA methylation, where intragenic methylation is linked to transcriptional stability, exon usage, and alternative splicing—notably echoed here by the suggestive enrichment of spliceosome pathway genes (`ko03040`, 5 genes, FDR = 0.055).
+
+At the same time, rigorous statistical auditing underscores several important caveats for interpreting wild-population bivalve methylomes. First, although individual DMLs are significantly skewed toward hypermethylation in Yaldad (56.6% vs. 43.4%), gene-level directionality is balanced (`r n_g_hyper` hyper-only vs. `r n_g_hypo` hypo-only, *p* = `r g_binom_p`), indicating that population-level hypermethylation is largely driven by intergenic loci. Second, DML-bearing genes are 5.6-fold longer than background genes, meaning even the seven broad GO terms passing FDR ≤ 0.05 should be interpreted cautiously until CpG-count-corrected enrichment models (e.g., `goseq` / `gometh` using the exact tested-CpG universe) are applied. Third, because *M. chilensis* is a highly heterozygous marine bivalve and matched whole-genome resequencing was not available to mask C→T polymorphisms, a subset of detected DMLs may reflect population-differentiated SNPs rather than purely epigenetic differences. Finally, with `n = 3` biological replicates per seedbed and ~8.6–8.9× effective coverage, future studies with larger sample sizes, matched SNP filtering, and paired gill RNA-seq from the same individuals will be essential to link these gene-body methylation differences directly to transcriptional divergence and local adaptation [@yevenes2021adaptive; @yevenes2025decoding].
+
+# Data and Code Availability
+
+Processed DML tables, per-sample WGBS QC metrics, chromosome summaries, genomic compartment enrichment tables, verified DML-bearing gene lists, and background-controlled enrichment tables are stored in `data/` and generated reproducibly by `scripts/summarize_dmls.R` and `scripts/reanalyze_dmls.py`. Upstream `nf-core/methylseq` configurations, Bismark/MultiQC reports, `methylKit` scripts, and reference annotations are archived at [gannet.fish.washington.edu/v1_web/owlshell/bu-github/project-chilean-mussel/](https://gannet.fish.washington.edu/v1_web/owlshell/bu-github/project-chilean-mussel/). Raw WGBS sequencing accessions will be deposited in NCBI SRA upon publication.
